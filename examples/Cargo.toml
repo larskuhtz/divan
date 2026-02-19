@@ -41,6 +41,7 @@ mach2 = "0.4"
 winapi = { version = "0.3.9", features = ["processthreadsapi"] }
 
 [features]
+json = ["divan/json"]
 hash = [
     "blake3",
     "digest",

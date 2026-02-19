@@ -25,6 +25,9 @@ wrap_help = ["help", "clap/wrap_help"]
 # https://github.com/apple-oss-distributions/libpthread/blob/libpthread-519/private/pthread/tsd_private.h#L99
 dyn_thread_local = []
 
+# JSON output format with metadata.
+json = ["time", "serde", "serde_json"]
+
 # Benchmark internals. Not meant for public use.
 internal_benches = []
 
@@ -35,6 +38,9 @@ cfg-if = "1"
 clap = { version = "4", default-features = false, features = ["std", "env"] }
 condtype = "1.3"
 regex = { package = "regex-lite", version = "0.1", default-features = false, features = ["std", "string"] }
+time = { version = "0.3", features = ["formatting"], optional = true }
+serde = { version = "1", features = ["derive"], optional = true }
+serde_json = { version = "1", optional = true }
 
 [target.'cfg(unix)'.dependencies]
 libc = { workspace = true }

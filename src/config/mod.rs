@@ -192,4 +192,8 @@ pub(crate) enum OutputFormat {
 
     /// Golang benchmark compatible output.
     Golang,
+
+    /// JSON output with metadata and results.
+    #[cfg(feature = "json")]
+    Json,
 }

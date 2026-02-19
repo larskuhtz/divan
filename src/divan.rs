@@ -23,10 +23,15 @@ use crate::{
     Bencher,
 };
 
+#[cfg(feature = "json")]
+use crate::json_painter::JsonPainter;
+
 /// Painter abstraction for different output formats.
 enum Painter {
     Tree(TreePainter),
     Golang(GolangPainter),
+    #[cfg(feature = "json")]
+    Json(JsonPainter),
 }
 
 impl Painter {
@@ -34,6 +39,8 @@ impl Painter {
         match self {
             Painter::Tree(p) => p.start_parent(name, is_last),
             Painter::Golang(p) => p.start_parent(name, is_last),
+            #[cfg(feature = "json")]
+            Painter::Json(p) => p.start_parent(name, is_last),
         }
     }
 
@@ -41,6 +48,8 @@ impl Painter {
         match self {
             Painter::Tree(p) => p.finish_parent(),
             Painter::Golang(p) => p.finish_parent(),
+            #[cfg(feature = "json")]
+            Painter::Json(p) => p.finish_parent(),
         }
     }
 
@@ -48,6 +57,8 @@ impl Painter {
         match self {
             Painter::Tree(p) => p.ignore_leaf(name, is_last),
             Painter::Golang(p) => p.ignore_leaf(name, is_last),
+            #[cfg(feature = "json")]
+            Painter::Json(p) => p.ignore_leaf(name, is_last),
         }
     }
 
@@ -55,6 +66,8 @@ impl Painter {
         match self {
             Painter::Tree(p) => p.start_leaf(name, is_last),
             Painter::Golang(p) => p.start_leaf(name, is_last),
+            #[cfg(feature = "json")]
+            Painter::Json(p) => p.start_leaf(name, is_last),
         }
     }
 
@@ -62,6 +75,8 @@ impl Painter {
         match self {
             Painter::Tree(p) => p.finish_empty_leaf(),
             Painter::Golang(p) => p.finish_empty_leaf(),
+            #[cfg(feature = "json")]
+            Painter::Json(p) => p.finish_empty_leaf(),
         }
     }
 
@@ -74,6 +89,17 @@ impl Painter {
         match self {
             Painter::Tree(p) => p.finish_leaf(is_last, stats, bytes_format),
             Painter::Golang(p) => p.finish_leaf(is_last, stats, bytes_format),
+            #[cfg(feature = "json")]
+            Painter::Json(p) => p.finish_leaf(is_last, stats, bytes_format),
+        }
+    }
+
+    /// Flush any buffered output. Only meaningful for JSON painter.
+    fn flush(&self) {
+        match self {
+            #[cfg(feature = "json")]
+            Painter::Json(p) => p.flush(),
+            _ => {}
         }
     }
 }
@@ -241,11 +267,15 @@ impl Divan {
                 ))
             }
             OutputFormat::Golang => Painter::Golang(GolangPainter::new()),
+            #[cfg(feature = "json")]
+            OutputFormat::Json => Painter::Json(JsonPainter::new()),
         };
 
         let painter = RefCell::new(painter);
 
         self.run_tree(action, &tree, &shared_context, None, &painter);
+
+        painter.borrow().flush();
     }
 
     /// Emits the entries in `tree` for the purpose of `--list --format terse`.

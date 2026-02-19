@@ -29,6 +29,8 @@ mod config;
 mod divan;
 mod entry;
 mod golang_painter;
+#[cfg(feature = "json")]
+mod json_painter;
 mod stats;
 mod time;
 mod tree_painter;

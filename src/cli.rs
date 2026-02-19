@@ -58,7 +58,7 @@ pub(crate) fn command() -> Command {
         .arg(
             option("output-format")
                 .env("DIVAN_OUTPUT_FORMAT")
-                .value_name("tree|golang")
+                .value_name(if cfg!(feature = "json") { "tree|golang|json" } else { "tree|golang" })
                 .help("Set the output format for benchmark results")
                 .value_parser(value_parser!(crate::config::OutputFormat))
         )
@@ -203,13 +203,20 @@ impl ValueEnum for TimerKind {
 
 impl ValueEnum for crate::config::OutputFormat {
     fn value_variants<'a>() -> &'a [Self] {
-        &[Self::Tree, Self::Golang]
+        &[
+            Self::Tree,
+            Self::Golang,
+            #[cfg(feature = "json")]
+            Self::Json,
+        ]
     }
 
     fn to_possible_value(&self) -> Option<PossibleValue> {
         let name = match self {
             Self::Tree => "tree",
             Self::Golang => "golang",
+            #[cfg(feature = "json")]
+            Self::Json => "json",
         };
         Some(PossibleValue::new(name))
     }
